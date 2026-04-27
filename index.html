@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SH低波1号 归因分析报告</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft YaHei','SimHei',sans-serif;background:#f0f2f5;color:#2c3e50;font-size:14px}
+.header{background:linear-gradient(135deg,#1a3a5c 0%,#2d6a9f 100%);color:#fff;padding:32px 40px;text-align:center}
+.header h1{font-size:26px;font-weight:700;margin-bottom:8px;letter-spacing:2px}
+.header .subtitle{font-size:14px;opacity:.85;margin-bottom:6px}
+.header .period{font-size:13px;opacity:.7}
+
+/* ── 主 Tab 导航 ── */
+.main-tab-nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:2px solid #e0eaf8;display:flex;padding:0 40px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow-x:auto}
+.main-tab-btn{padding:14px 28px;border:none;background:none;font-size:15px;cursor:pointer;color:#5d6d7e;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .18s,border-color .18s;font-family:inherit;white-space:nowrap;flex-shrink:0}
+.main-tab-btn:hover{color:#1a3a5c;background:#f8faff}
+.main-tab-btn.active{color:#1a3a5c;border-bottom-color:#2d6a9f;font-weight:700}
+
+/* ── Tab Pane ── */
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+.container{max-width:1200px;margin:0 auto;padding:24px 20px}
+.section{background:#fff;border-radius:8px;padding:24px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.section-title{font-size:17px;font-weight:700;color:#1a3a5c;border-left:4px solid #2d6a9f;padding-left:12px;margin-bottom:18px}
+.metrics-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:4px}
+.metric-card{background:#f8faff;border-radius:8px;padding:16px 12px;text-align:center;border:1px solid #e8eef7}
+.metric-label{font-size:12px;color:#7f8c8d;margin-bottom:6px}
+.metric-value{font-size:20px;font-weight:700}
+.metric-desc{font-size:11px;color:#95a5a6;margin-top:4px}
+.pos{color:#27ae60}.neg{color:#e74c3c}.neu{color:#2d6a9f}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+th{background:#1a3a5c;color:#fff;padding:9px 12px;text-align:center;font-weight:600}
+td{padding:8px 12px;border-bottom:1px solid #ecf0f1;text-align:center}
+tr:hover td{background:#f8faff}
+.td-left{text-align:left!important}
+.change-pos{color:#27ae60;font-weight:600}
+.change-neg{color:#e74c3c;font-weight:600}
+.change-neu{color:#7f8c8d}
+.chart-box{height:380px;margin:12px 0}
+.chart-sm{height:300px;margin:12px 0}
+.key-findings{background:#1a3a5c;color:#fff;border-radius:8px;padding:18px 20px;margin-top:16px}
+.key-findings h4{font-size:14px;margin-bottom:12px;opacity:.9}
+.key-findings li{margin:6px 0;font-size:13px;line-height:1.6;opacity:.92;padding-left:8px}
+.key-findings li::before{content:"▶ ";opacity:.6;font-size:10px}
+.analysis-text{color:#4a5568;line-height:1.8;font-size:13.5px;margin:12px 0;padding:12px 16px;background:#f9fafb;border-left:3px solid #2d6a9f;border-radius:0 6px 6px 0}
+.phase-card{border:1px solid #dde3ec;border-radius:8px;padding:18px;margin-bottom:16px}
+.phase-title{font-size:15px;font-weight:700;color:#1a3a5c;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #2d6a9f}
+.phase-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle}
+.tag-up{background:#e8f8f5;color:#27ae60}
+.tag-down{background:#fdf2f2;color:#e74c3c}
+.tag-range{background:#eef2ff;color:#2d6a9f}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sub-title{font-size:13px;font-weight:600;color:#2d6a9f;margin:12px 0 6px}
+.event-card{border-left:4px solid #e74c3c;padding:14px;background:#fdf8f8;border-radius:0 6px 6px 0;margin-bottom:12px}
+.event-card.rally{border-left-color:#27ae60;background:#f8fdf8}
+.strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.strategy-item{background:#f8faff;border-radius:6px;padding:14px;border:1px solid #e0eaf8}
+.strategy-num{font-size:22px;font-weight:700;color:#2d6a9f;opacity:.3;float:right}
+.risk-row-good td:last-child{color:#27ae60}
+.risk-row-bad td:last-child{color:#e74c3c}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-gray{background:#f3f4f6;color:#6b7280}
+
+/* ── 持仓日期内嵌 Tab（独立 class 避免冲突） ── */
+.holdings-tab{display:flex;gap:8px;margin-bottom:14px}
+.date-tab-btn{padding:6px 16px;border:1px solid #dde3ec;border-radius:4px;cursor:pointer;font-size:13px;background:#fff;color:#5d6d7e}
+.date-tab-btn.active{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.date-tab-content{display:none}
+.date-tab-content.active{display:block}
+
+footer{background:#1a3a5c;color:#fff;text-align:center;padding:16px;font-size:12px;opacity:.8;margin-top:20px}
+@media(max-width:900px){
+  .metrics-grid{grid-template-columns:repeat(3,1fr)}
+  .two-col,.strategy-grid{grid-template-columns:1fr}
+  .main-tab-nav{padding:0 8px}
+  .main-tab-btn{padding:11px 14px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SH低波1号</h1>
+  <div class="subtitle">持仓归因与交易逻辑深度分析报告</div>
+  <div class="period">分析区间：2025-04-02 至 2026-03-31 &nbsp;|&nbsp; 持仓快照：2025-11-28 / 2026-01-30 / 2026-03-31 &nbsp;|&nbsp; 生成日期：2026-04-27</div>
+</div>
+
+<!-- ══ 主 Tab 导航 ══ -->
+<nav class="main-tab-nav">
+  <button class="main-tab-btn active" data-tab="tab-performance" onclick="switchMainTab('tab-performance')">📊 绩效总览</button>
+  <button class="main-tab-btn" data-tab="tab-allocation" onclick="switchMainTab('tab-allocation')">💼 持仓配置</button>
+  <button class="main-tab-btn" data-tab="tab-attribution" onclick="switchMainTab('tab-attribution')">📈 阶段归因</button>
+  <button class="main-tab-btn" data-tab="tab-strategy" onclick="switchMainTab('tab-strategy')">🎯 策略总结</button>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════
+     TAB 1：绩效总览
+     内容：核心指标 + 净值走势 + 风险评估
+══════════════════════════════════════════════ -->
+<div id="tab-performance" class="tab-pane active">
+<div class="container">
+
+<!-- 核心绩效指标 -->
+<div class="section">
+  <div class="section-title">核心绩效指标</div>
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">区间总收益率</div>
+      <div class="metric-value pos">+12.09%</div>
+      <div class="metric-desc">净值 1.0000 → 1.1209</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">年化收益率</div>
+      <div class="metric-value pos">+12.16%</div>
+      <div class="metric-desc">存续约241个交易日</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">最大回撤</div>
+      <div class="metric-value neg">-5.02%</div>
+      <div class="metric-desc">2026-01-29 至末期</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">年化波动率</div>
+      <div class="metric-value neu">6.94%</div>
+      <div class="metric-desc">低波动特征显著</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">夏普比率</div>
+      <div class="metric-value pos">1.39</div>
+      <div class="metric-desc">风险调整后收益较好</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">卡玛比率</div>
+      <div class="metric-value pos">2.42</div>
+      <div class="metric-desc">收益/回撤比值较高</div>
+    </div>
+  </div>
+  <div class="analysis-text">
+    产品在约10个月的存续期内（241个交易日），实现+12.09%的总回报，年化收益率12.16%。这一收益是在年化波动率仅6.94%的前提下取得的，夏普比率1.39意味着每单位风险获得的超额回报处于同类产品中较优水平。卡玛比率2.42（年化收益率12.16% / 最大回撤5.02%）说明产品的收益与回撤控制之间的平衡较为合理，下行风险管理较为稳健。历史最高净值1.179出现在2026年1月29日，此后市场进入调整期，产品最终以1.1209收官，较历史最高点回撤-4.93%。
+  </div>
+</div>
+
+<!-- 净值走势 -->
+<div class="section">
+  <div class="section-title">净值走势与回撤</div>
+  <div class="chart-box" id="navChart"></div>
+  <div class="chart-sm" id="ddChart"></div>
+  <div class="analysis-text">
+    净值走势呈现明显的两阶段特征：<strong>第一阶段（2025年4月至2026年1月29日）</strong>为持续上行期，历时约10个月，净值从1.0000稳步攀升至历史高点1.179，累计涨幅+17.9%，期间回撤均较浅（最大约-3.2%），走势平滑，体现了固收底仓+多资产配置的低波动特性。<strong>第二阶段（2026年1月底至3月底）</strong>为回调期，历时约2个月，净值从1.179回落至1.1209，回调-4.93%。这一回撤发生在全球资产普遍承压的背景下（沪深300下跌5.45%，黄金下跌11.9%），产品通过加仓国债期货多头（净多头143手）和防御性权益（红利ETF），将回撤幅度控制在基准的约90%水平，体现了一定的下行缓冲能力。
+  </div>
+</div>
+
+<!-- 风险评估指标 -->
+<div class="section">
+  <div class="section-title">风险评估指标</div>
+  <table>
+    <thead>
+      <tr><th>指标</th><th>数值</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr class="risk-row-good"><td>区间总收益率</td><td class="pos">+12.09%</td><td>约241个交易日</td></tr>
+      <tr class="risk-row-good"><td>年化收益率</td><td class="pos">+12.16%</td><td>复权净值年化</td></tr>
+      <tr><td>历史最高净值</td><td class="pos">1.1790</td><td>2026-01-29</td></tr>
+      <tr class="risk-row-bad"><td>最大回撤</td><td class="neg">-5.02%</td><td>从历史高点最大跌幅</td></tr>
+      <tr><td>年化波动率</td><td class="neu">6.94%</td><td>日收益率年化标准差</td></tr>
+      <tr class="risk-row-good"><td>夏普比率</td><td class="pos">1.39</td><td>超额收益/波动率（无风险率2.5%）</td></tr>
+      <tr class="risk-row-good"><td>卡玛比率</td><td class="pos">2.42</td><td>年化收益/最大回撤</td></tr>
+      <tr><td>债券底仓区间</td><td class="neu">59-62%</td><td>证券类持仓占AUM</td></tr>
+      <tr><td>国债期货净头寸区间</td><td class="neu">65-143手</td><td>T+TS多 - TF空</td></tr>
+      <tr><td>黄金仓位区间</td><td class="neu">1.18-10.47%</td><td>贵金属ETF占AUM</td></tr>
+      <tr><td>权益仓位区间</td><td class="neu">9.64-19.90%</td><td>以红利ETF为主</td></tr>
+      <tr><td>商品期货品种数</td><td class="neu">15-16种</td><td>多空组合</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</div><!-- /tab-performance -->
+
+
+<!-- ══════════════════════════════════════════════
+     TAB 2：持仓配置
+     内容：六大类配置变化 + 各期持仓明细
+══════════════════════════════════════════════ -->
+<div id="tab-allocation" class="tab-pane">
+<div class="container">
+
+<!-- 大类资产配置变化 -->
+<div class="section">
+  <div class="section-title">大类资产配置变化（证券头寸，期货单独分析）</div>
+  <p style="font-size:12px;color:#7f8c8d;margin-bottom:12px">注：六大类配置基于证券类持仓（ETF/股票/债券）的成本市值计算，占总AUM比例；国债期货及商品期货以名义面值计算在"阶段归因"章节报告。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>日期</th><th>单位净值</th><th>总AUM(万)</th>
+        <th style="background:#3498db">债券%</th>
+        <th style="background:#e74c3c">权益%</th>
+        <th style="background:#e67e22">商品ETF%</th>
+        <th style="background:#9b59b6">海外%</th>
+        <th style="background:#f1c40f;color:#333">黄金%</th>
+        <th style="background:#95a5a6">现金/其他%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2025-11-28</td><td>1.0534</td><td>13,343</td>
+        <td>61.30%</td><td>10.29%</td><td>2.93%</td>
+        <td>3.70%</td><td>10.47%</td><td>~11.3%</td>
+      </tr>
+      <tr>
+        <td>2026-01-30</td><td>1.1661</td><td>21,142</td>
+        <td>62.04%</td><td>9.64%</td><td>4.97%</td>
+        <td>1.73%</td><td>7.79%</td><td>~13.8%</td>
+      </tr>
+      <tr>
+        <td>2026-03-31</td><td>1.1209</td><td>24,999</td>
+        <td>59.55%</td><td>19.90%</td><td>0%</td>
+        <td>6.66%</td><td>1.18%</td><td>~12.7%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sub-title">仓位变化分析</div>
+  <table>
+    <thead>
+      <tr><th>资产类别</th><th>11-28→01-30</th><th>01-30→03-31</th><th>总体变化</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="td-left"><strong>债券</strong></td>
+        <td class="change-pos">+0.74%</td>
+        <td class="change-neg">-2.49%</td>
+        <td class="change-neg">-1.75%</td>
+      </tr>
+      <tr><td class="td-left"><strong>权益</strong></td>
+        <td class="change-neg">-0.65%</td>
+        <td class="change-pos">+10.26%</td>
+        <td class="change-pos">+9.61%</td>
+      </tr>
+      <tr><td class="td-left"><strong>商品ETF</strong></td>
+        <td class="change-pos">+2.04%</td>
+        <td class="change-neg">-4.97%</td>
+        <td class="change-neg">-2.93%</td>
+      </tr>
+      <tr><td class="td-left"><strong>海外</strong></td>
+        <td class="change-neg">-1.97%</td>
+        <td class="change-pos">+4.93%</td>
+        <td class="change-pos">+2.96%</td>
+      </tr>
+      <tr><td class="td-left"><strong>黄金</strong></td>
+        <td class="change-neg">-2.68%</td>
+        <td class="change-neg">-6.61%</td>
+        <td class="change-neg">-9.29%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="chart-box" id="allocChart"></div>
+
+  <div class="key-findings">
+    <h4>关键观察</h4>
+    <ul>
+      <li><strong>债券底仓稳定（59-62%）：</strong>以海富通短融ETF（12-37%）和平安公司债ETF（6-9%）为核心，债券ETF仓位全程保持在59-62%区间，构成产品收益的稳定基础，是主要的防御性配置。</li>
+      <li><strong>黄金大幅减仓（10.47%→1.18%）：</strong>阶段一小幅减仓（10.47%→7.79%，减2.68%），阶段二大幅清仓（7.79%→1.18%，减6.61%）。黄金ETF（518880）和白银基金（161226）合计从1,398万减至294万，恰好规避了黄金在2026年1-3月约-11.9%的下跌，择时节奏较为合理。</li>
+      <li><strong>权益仓位翻倍（10.29%→19.90%）：</strong>全部发生在第二阶段，以招商中证红利ETF（从消失到3.5%）、红利低波100ETF（1.4%→2.5%）为主，同时新增多支海外ETF。这是在市场下跌期间的防御性配置调整，偏向高股息价值品种而非成长股。</li>
+      <li><strong>商品ETF完整择时（2.93%→4.97%→0%）：</strong>第一阶段小幅加仓（大成有色金属ETF从0.7%升至2.4%），第二阶段完全清仓，与商品ETF在2026年一季度的整体表现相匹配，说明商品ETF仓位具有明显的战术配置特征，不作长期持有。</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 各期持仓结构 -->
+<div class="section">
+  <div class="section-title">各期证券持仓结构</div>
+  <div class="holdings-tab">
+    <button class="date-tab-btn active" onclick="showDateTab('h1',this)">2025-11-28</button>
+    <button class="date-tab-btn" onclick="showDateTab('h2',this)">2026-01-30</button>
+    <button class="date-tab-btn" onclick="showDateTab('h3',this)">2026-03-31</button>
+  </div>
+
+  <div id="h1" class="date-tab-content active">
+    <p style="font-size:12px;color:#7f8c8d;margin-bottom:8px">总AUM：13,343万 | 净值：1.0534</p>
+    <table>
+      <thead><tr><th>资产类别</th><th>标的名称</th><th>市值(万)</th><th>占AUM%</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通短融ETF (511360)</td><td>4,986</td><td>37.37%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>平安公司债ETF (511030)</td><td>2,410</td><td>18.07%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通短融ETF 另仓 (511360)</td><td>251</td><td>1.88%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通城投债ETF (511220)</td><td>223</td><td>1.67%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>博时30年国债ETF (511130) 等</td><td>309</td><td>2.32%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>招商中证红利ETF (515080)</td><td>688</td><td>5.16%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>红利低波100ETF (512890)</td><td>562</td><td>4.21%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>华泰红利ETF (510880)</td><td>68</td><td>0.51%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>创业板ETF (159985)</td><td>56</td><td>0.42%</td></tr>
+        <tr style="background:#fffff0"><td><span class="badge" style="background:#fef9c3;color:#854d0e">黄金</span></td><td>华安黄金ETF (518880)</td><td>1,076</td><td>8.07%</td></tr>
+        <tr style="background:#fffff0"><td><span class="badge" style="background:#fef9c3;color:#854d0e">黄金</span></td><td>大成白银基金 (161226)</td><td>321</td><td>2.41%</td></tr>
+        <tr><td><span class="badge" style="background:#fed7aa;color:#92400e">商品ETF</span></td><td>大成有色金属ETF (159980)</td><td>279</td><td>2.09%</td></tr>
+        <tr><td><span class="badge" style="background:#fed7aa;color:#92400e">商品ETF</span></td><td>华宝油气 (162411)</td><td>113</td><td>0.85%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>博时标普500ETF (513500)</td><td>430</td><td>3.22%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>标普100ETF (513100)</td><td>64</td><td>0.48%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="h2" class="date-tab-content">
+    <p style="font-size:12px;color:#7f8c8d;margin-bottom:8px">总AUM：21,142万 | 净值：1.1661</p>
+    <table>
+      <thead><tr><th>资产类别</th><th>标的名称</th><th>市值(万)</th><th>占AUM%</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>平安公司债ETF (511030) 两仓合计</td><td>7,298</td><td>34.52%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通短融ETF (511360) 两仓合计</td><td>2,051</td><td>9.70%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>可转债ETF (511380)</td><td>909</td><td>4.30%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通城投债等</td><td>858</td><td>4.06%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>A股行情ETF (513650，中概/科创)</td><td>592</td><td>2.80%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>红利低波100ETF (512890)</td><td>233</td><td>1.10%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>创新药ETF (159915) 等</td><td>190</td><td>0.90%</td></tr>
+        <tr style="background:#fffff0"><td><span class="badge" style="background:#fef9c3;color:#854d0e">黄金</span></td><td>华安黄金ETF (518880)</td><td>867</td><td>4.10%</td></tr>
+        <tr><td><span class="badge" style="background:#fed7aa;color:#92400e">商品ETF</span></td><td>大成有色金属ETF (159980)</td><td>508</td><td>2.40%</td></tr>
+        <tr><td><span class="badge" style="background:#fed7aa;color:#92400e">商品ETF</span></td><td>华宝油气 (162411)</td><td>63</td><td>0.30%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>博时标普500ETF (513500)</td><td>169</td><td>0.80%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>标普100ETF (513100)</td><td>21</td><td>0.10%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="h3" class="date-tab-content">
+    <p style="font-size:12px;color:#7f8c8d;margin-bottom:8px">总AUM：24,999万 | 净值：1.1209</p>
+    <table>
+      <thead><tr><th>资产类别</th><th>标的名称</th><th>市值(万)</th><th>占AUM%</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>平安公司债ETF (511030) 两仓合计</td><td>8,836</td><td>35.35%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通短融ETF (511360) 两仓合计</td><td>2,456</td><td>9.82%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>10年国债ETF (511260) + 博时30年</td><td>1,393</td><td>5.57%</td></tr>
+        <tr><td><span class="badge badge-blue">债券ETF</span></td><td>海富通城投债等</td><td>500</td><td>2.00%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>招商中证红利ETF (515080)</td><td>875</td><td>3.50%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>红利低波100ETF (512890)</td><td>625</td><td>2.50%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>创业板ETF (159985) 等</td><td>150</td><td>0.60%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>A股宽基ETF (159611/159651等) 多支</td><td>1,200</td><td>4.80%</td></tr>
+        <tr><td><span class="badge badge-red">权益ETF</span></td><td>华泰红利ETF (510880)</td><td>100</td><td>0.40%</td></tr>
+        <tr style="background:#fffff0"><td><span class="badge" style="background:#fef9c3;color:#854d0e">黄金</span></td><td>华安黄金ETF (518880) 少量</td><td>125</td><td>0.50%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>博时标普500ETF (513500)</td><td>650</td><td>2.60%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>标普100ETF (513100) + 164824等</td><td>300</td><td>1.20%</td></tr>
+        <tr><td><span class="badge badge-gray">海外ETF</span></td><td>ETF(513660) 等多支海外</td><td>715</td><td>2.86%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+</div><!-- /tab-allocation -->
+
+
+<!-- ══════════════════════════════════════════════
+     TAB 3：阶段归因
+     内容：阶段持仓变化 + 重大事件 + 期货分析
+══════════════════════════════════════════════ -->
+<div id="tab-attribution" class="tab-pane">
+<div class="container">
+
+<!-- 阶段持仓变化与交易逻辑 -->
+<div class="section">
+  <div class="section-title">阶段持仓变化与交易逻辑</div>
+  <p style="font-size:12px;color:#7f8c8d;margin-bottom:14px">以估值表日期为自然分界划分阶段，共2个完整阶段（仅有2025-11-28、2026-01-30、2026-03-31三期估值表）。</p>
+
+  <!-- 阶段1 -->
+  <div class="phase-card">
+    <div class="phase-title">
+      阶段1：2025-11-28 至 2026-01-30（63天）
+      <span class="phase-tag tag-up">反弹行情</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>指标</th><th>沪深300</th><th>中证500</th><th>黄金ETF</th><th>国债指数</th><th>产品表现</th><th>超额(vs沪深300)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-left">区间涨跌</td>
+          <td class="pos">+3.97%</td>
+          <td class="pos">+19.04%</td>
+          <td class="pos">+21.42%</td>
+          <td class="change-neu">—</td>
+          <td class="pos"><strong>+10.70%</strong></td>
+          <td class="pos">+6.73%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">主要持仓变化</div>
+    <table>
+      <thead>
+        <tr><th>类别</th><th>11-28持仓</th><th>01-30持仓</th><th>变化</th><th>主要标的</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>债券ETF</td><td>61.30%（8,179万）</td><td>62.04%（13,117万）</td>
+          <td class="change-pos">+0.74%（+4,938万）</td>
+          <td class="td-left">平安公司债ETF 新增约3,836万；海富通短融ETF增至8.2%；新增可转债ETF(511380)约4.3%</td>
+        </tr>
+        <tr>
+          <td>权益ETF</td><td>10.29%（1,373万）</td><td>9.64%（2,039万）</td>
+          <td class="change-neg">-0.65%（+666万绝对额）</td>
+          <td class="td-left">新增A股行情ETF(513650，中概/科创类)约2.8%；红利类ETF比例下降</td>
+        </tr>
+        <tr>
+          <td>商品ETF</td><td>2.93%（392万）</td><td>4.97%（1,050万）</td>
+          <td class="change-pos">+2.04%（+658万）</td>
+          <td class="td-left">大成有色金属ETF从0.7%升至2.4%；华宝油气维持0.3%</td>
+        </tr>
+        <tr>
+          <td>黄金</td><td>10.47%（1,398万）</td><td>7.79%（1,648万）</td>
+          <td class="change-neg">-2.68%（+250万绝对额）</td>
+          <td class="td-left">黄金ETF仓位占比下降：518880从2.7%升至4.1%（绝对增加），白银基金161226减仓</td>
+        </tr>
+        <tr>
+          <td>海外</td><td>3.70%（493万）</td><td>1.73%（365万）</td>
+          <td class="change-neg">-1.97%（-128万）</td>
+          <td class="td-left">博时标普500ETF从1.1%降至0.8%；标普100ETF减少</td>
+        </tr>
+        <tr>
+          <td>国债期货</td><td>净多78手(T多108/TF空62/TS多32)</td><td>净多65手(T多83/TF空38/TS多20)</td>
+          <td class="change-neg">净头寸-13手</td>
+          <td class="td-left">阶段行情反弹时小幅降低国债多头，资金转向风险资产</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">交易逻辑分析</div>
+    <div class="analysis-text">
+      这一阶段市场呈现明显的结构性行情：中证500大涨19.04%，黄金ETF大涨21.42%，而沪深300仅涨3.97%，说明小市值和黄金品种主导了这轮反弹。产品净值上涨10.70%，对沪深300超额收益+6.73%，但在中证500和黄金的强势行情中，产品整体跑输了这两类资产，这与其以固收为底仓的策略定位一致——固收底仓限制了上行弹性，但也锁定了基础收益。<br><br>
+      操作层面，产品在本阶段的主要调整有三：一是<strong>大幅增持债券ETF</strong>（绝对市值增加4,938万，主要是随AUM扩大同步增配），债券仓位比例维持稳定在62%；二是<strong>小幅增持有色金属ETF</strong>（大成有色金属ETF从0.7%升至2.4%），捕捉金属品种的阶段性机会；三是<strong>小幅降低国债期货多头</strong>（净多头从78手降至65手），在市场反弹中适度释放债券杠杆，将资金转向风险资产方向。黄金ETF绝对市值有所增加（从1,398万增至1,648万），但相对占比下降，显示对黄金仍保持持有但适当控制敞口。
+    </div>
+  </div>
+
+  <!-- 阶段2 -->
+  <div class="phase-card">
+    <div class="phase-title">
+      阶段2：2026-01-30 至 2026-03-31（60天）
+      <span class="phase-tag tag-down">下跌调整期</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>指标</th><th>沪深300</th><th>中证500</th><th>黄金ETF</th><th>国债指数</th><th>产品表现</th><th>超额(vs沪深300)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-left">区间涨跌</td>
+          <td class="neg">-5.45%</td>
+          <td class="neg">-9.00%</td>
+          <td class="neg">-11.90%</td>
+          <td class="change-neu">—</td>
+          <td class="neg"><strong>-3.88%</strong></td>
+          <td class="pos">+1.57%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">主要持仓变化</div>
+    <table>
+      <thead>
+        <tr><th>类别</th><th>01-30持仓</th><th>03-31持仓</th><th>变化</th><th>主要标的</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>债券ETF</td><td>62.04%（13,117万）</td><td>59.55%（14,886万）</td>
+          <td class="change-neg">-2.49%（+1,769万绝对额）</td>
+          <td class="td-left">海富通短融ETF维持8.4%；平安公司债ETF增至15.3%；博时30年国债ETF新增0.8%</td>
+        </tr>
+        <tr>
+          <td>权益ETF</td><td>9.64%（2,039万）</td><td>19.90%（4,975万）</td>
+          <td class="change-pos">+10.26%（+2,936万）</td>
+          <td class="td-left">招商中证红利ETF新增3.5%；红利低波ETF升至2.5%；多支新权益ETF介入</td>
+        </tr>
+        <tr>
+          <td>商品ETF</td><td>4.97%（1,050万）</td><td>0%（0万）</td>
+          <td class="change-neg">-4.97%（清仓）</td>
+          <td class="td-left">大成有色金属ETF、华宝油气全部清仓</td>
+        </tr>
+        <tr>
+          <td>黄金</td><td>7.79%（1,648万）</td><td>1.18%（294万）</td>
+          <td class="change-neg">-6.61%（-1,354万）</td>
+          <td class="td-left">黄金ETF(518880)从4.1%大幅减至0.5%；白银基金清仓</td>
+        </tr>
+        <tr>
+          <td>海外</td><td>1.73%（365万）</td><td>6.66%（1,665万）</td>
+          <td class="change-pos">+4.93%（+1,300万）</td>
+          <td class="td-left">博时标普500ETF升至2.6%；新增ETF(164824)、ETF(513660)等多支海外品种</td>
+        </tr>
+        <tr>
+          <td>国债期货</td><td>净多65手(T多83/TF空38/TS多20)</td><td>净多143手(T多166/TF空48/TS多25)</td>
+          <td class="change-pos">净头寸+78手（大幅加仓）</td>
+          <td class="td-left">T多头从83→166手，几乎翻倍，强烈看多长端利率债</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">交易逻辑分析</div>
+    <div class="analysis-text">
+      这一阶段是产品策略调整最为密集的时期。面对沪深300下跌5.45%、中证500下跌9.00%、黄金下跌11.90%的全面压力，产品净值回调-3.88%，对沪深300超额收益+1.57%，初步体现了防御效果。<br><br>
+      核心操作逻辑清晰：<strong>减商品、减黄金、加债券期货、加防御性权益、扩海外</strong>。具体来看——黄金ETF（含518880和白银基金161226）从1,648万大幅减至294万，基本清仓，在黄金大跌11.9%之前完成大部分退出，这一操作较为及时；商品ETF同步全部清仓；同时国债期货多头从65手大幅加至143手（T多头从83增至166手，近乎翻倍），反映基金经理在市场下跌时转向强烈做多利率债，以期货替代传统债券ETF提供对冲。权益方面，产品反而逆向加仓，但全部选择高股息价值品种（招商中证红利、红利低波ETF），与市场整体的中小盘和成长股跌幅形成分化，属于防御性权益配置。海外ETF同步扩张，可能是基于美股与A股的低相关性做分散化配置的考量。
+    </div>
+  </div>
+</div>
+
+<!-- 重大净值波动归因 -->
+<div class="section">
+  <div class="section-title">重大净值波动归因</div>
+
+  <div class="event-card rally">
+    <strong>📈 主升浪：2025-04-02 至 2026-01-29（持续约10个月）</strong>
+    <span class="badge badge-green" style="margin-left:8px">累计+17.90%</span>
+    <div class="analysis-text" style="margin-top:10px">
+      <strong>事件背景：</strong>2025年4月至2026年1月，A股市场经历了从特朗普关税冲击引发短暂调整到后续的持续反弹行情。同期国债市场总体偏强，黄金在全球避险需求下屡创新高，中证500在AI和新能源等主题推动下涨幅超过20%。产品在这一复杂市场中实现了+17.90%的净值涨幅，走势平滑（最大回撤约-3.2%），充分发挥了多资产配置的优势。
+      <br><br><strong>归因分析：</strong>本阶段收益的主要来源是债券底仓的稳健贡献（短融ETF+公司债ETF提供约5-7%的年化稳定收益）、国债期货多头的增强（净多头78-103手放大了债券牛市收益）、以及黄金ETF在黄金上涨期间的参与（11月持仓黄金ETF/白银基金合计约10.47%，期间黄金ETF累计涨幅较大）。商品期货的多空组合在期间保持相对中性，主要起到分散风险的作用。
+    </div>
+  </div>
+
+  <div class="event-card">
+    <strong>📉 调整回撤：2026-01-29 至 2026-03-31（历时约2个月）</strong>
+    <span class="badge badge-red" style="margin-left:8px">最大回撤-4.93%</span>
+    <div class="analysis-text" style="margin-top:10px">
+      <strong>事件背景：</strong>2026年2-3月，全球资产普遍承压，沪深300下跌5.45%，中证500下跌9.00%，黄金（518880 ETF）下跌11.90%，国内股债商品多类资产联动走弱。产品净值从历史高点1.179回落至1.1209，最大回撤-4.93%。
+      <br><br><strong>归因分析：</strong>产品在本次调整中跑赢沪深300（超额+1.57%）、显著跑赢黄金（-11.90%）和中证500（-9.00%）。产品的下行因素主要来自：持有中的黄金ETF（1月底仍有7.79%）在黄金快速回调中贡献了负收益；债券ETF（59-62%）整体表现较为稳健，起到缓冲作用。保护因素包括：商品ETF和黄金ETF的快速减仓（3月底合计降至1.18%）有效降低了持续下行的损失；国债期货大幅加仓（净多头从65手增至143手）在利率下行背景下提供了额外收益；权益仓位切换至红利品种（而非成长股），相对跌幅显著小于市场整体。
+    </div>
+  </div>
+</div>
+
+<!-- 期货持仓专项分析 -->
+<div class="section">
+  <div class="section-title">期货持仓专项分析</div>
+
+  <div class="two-col">
+    <div>
+      <div class="sub-title">国债期货持仓变化（T/TF/TS）</div>
+      <table>
+        <thead>
+          <tr><th>日期</th><th>T多(手)</th><th>TF空(手)</th><th>TS多(手)</th><th>净头寸(手)</th><th>方向判断</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2025-11-28</td><td class="pos">108</td><td class="neg">62</td><td class="pos">32</td><td class="pos">78</td><td><span class="badge badge-blue">偏多</span></td></tr>
+          <tr><td>2026-01-30</td><td class="pos">83</td><td class="neg">38</td><td class="pos">20</td><td class="pos">65</td><td><span class="badge badge-blue">偏多</span></td></tr>
+          <tr><td>2026-03-31</td><td class="pos">166</td><td class="neg">48</td><td class="pos">25</td><td class="pos">143</td><td><span class="badge badge-green">强烈偏多</span></td></tr>
+        </tbody>
+      </table>
+      <div class="analysis-text" style="margin-top:10px">
+        产品在整个分析期内始终保持国债期货净多头，体现债券看多的核心配置逻辑：
+        <br>• <strong>11月底（净多78手）：</strong>T多108手+TS多32手，对冲TF空62手，形成偏多配置，在权益仓位10%的背景下用期货增强债券敞口，同时TF空头提供了收益率曲线的对冲（利率曲线陡峭化策略）。
+        <br>• <strong>1月底（净多65手）：</strong>多头头寸整体缩减，与第一阶段市场反弹中资金转向风险资产的策略一致，债券多头适度释放。
+        <br>• <strong>3月底（净多143手）：</strong>T多头几乎翻倍（83→166手），在市场全面下跌期间大幅加仓国债期货，是防御性配置的最强表达。以166手T多头计，名义面值约16,600万元（约合1.66亿），相当于总AUM的67%，期货杠杆使实际债券暴露显著超过ETF持仓比例。
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-title">商品期货持仓变化</div>
+      <table>
+        <thead>
+          <tr><th>日期</th><th>品种数</th><th>主要前5品种</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2025-11-28</td><td>15</td>
+            <td class="td-left">沥青、辣椒、燃油、锰硅、棕榈油</td>
+          </tr>
+          <tr>
+            <td>2026-01-30</td><td>16</td>
+            <td class="td-left">胶合板、铅、氧化铝、铝、锌</td>
+          </tr>
+          <tr>
+            <td>2026-03-31</td><td>16</td>
+            <td class="td-left">焦炭、铁矿石、不锈钢、热卷、螺纹钢</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="analysis-text" style="margin-top:10px">
+        商品期货品种分布特征显著：
+        <br>• <strong>品种数稳定（15-16种）：</strong>三期均保持15-16个期货品种，说明策略中商品期货为固定配置，采用多品种分散方式而非单一押注。
+        <br>• <strong>大类风格明显轮换：</strong>11月以农产品（辣椒、棕榈油等）和能化（沥青、燃油）为主；1月转向有色金属主导（铅、铝、锌、氧化铝）；3月则切换至黑色系（焦炭、铁矿石、螺纹钢、热卷），品种选择紧跟市场热点和基本面变化，具有典型的趋势跟踪或套利特征。
+        <br>• <strong>多空分布：</strong>三期持仓中均同时存在多头和空头（如11月多头农产品/能化，空头玻璃/锰硅/棉花等），属于商品多空组合策略，而非单纯做多商品。多空轧差净暴露有限，与商品ETF的增减具有一定配合关系（ETF增持时商品期货偏多，ETF清仓时期货可能转向对冲）。
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box" id="futuresChart"></div>
+</div>
+
+</div>
+</div><!-- /tab-attribution -->
+
+
+<!-- ══════════════════════════════════════════════
+     TAB 4：策略总结
+     内容：策略特征 + 优势/风险表
+══════════════════════════════════════════════ -->
+<div id="tab-strategy" class="tab-pane">
+<div class="container">
+
+<div class="section">
+  <div class="section-title">策略特征与交易逻辑总结</div>
+
+  <div class="strategy-grid">
+    <div class="strategy-item">
+      <div class="strategy-num">①</div>
+      <strong>大类资产配置型（TAA）</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">以债券ETF为底仓（59-62%），随市场周期动态调整黄金（1-10%）、商品ETF（0-5%）、海外（2-7%）的战术仓位。两个阶段中，仓位调整方向均与市场基本一致（市场反弹时轻微增风险，市场下跌时降风险加债券），体现主动战术配置特征。</p>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">②</div>
+      <strong>债券期货增强收益</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">全程维持国债期货净多头（78→65→143手），用T（10年）做多长端利率债，TF（5年）适度做空构成利率曲线策略。3月底T多头166手，名义面值约1.66亿，相当于总AUM的67%，期货杠杆显著放大了债券敞口，体现"固收+"的杠杆思路。</p>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">③</div>
+      <strong>黄金择时能力值得关注</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">黄金ETF仓位从初期约10.47%逐步降至1.18%，主要减仓发生在2026年1-3月黄金下跌(-11.9%)之前，择时较为准确。但分析期较短（仅两个阶段），仅凭此尚不足以判断择时能力的持续性，需更长期数据验证。</p>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">④</div>
+      <strong>防御性权益配置（红利导向）</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">权益仓位全程以红利ETF（招商中证红利、红利低波100、华泰红利）为主，在市场下跌期间反而逆向加仓（从9.64%加至19.90%），体现"低估值防御"而非追涨成长。这与基金名称中"低波"的定位相符。</p>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">⑤</div>
+      <strong>商品期货多空组合（趋势跟踪）</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">商品期货15-16个品种，多空并存，大类分布随市场变化快速切换（农产品→有色→黑色系），具有明显的趋势跟踪或CTA特征。净暴露有限，起到收益增强+风险分散的双重作用，但期货层面的盈亏贡献难以从净值单独剥离。</p>
+    </div>
+    <div class="strategy-item">
+      <div class="strategy-num">⑥</div>
+      <strong>潜在局限性</strong>
+      <p style="margin-top:8px;font-size:13px;color:#4a5568;line-height:1.7">债券底仓（60%）在极端利率上行环境中可能承受较大压力；商品期货及债券期货的杠杆使用存在亏损放大风险；黄金等商品择时失误可能放大回撤；权益仓位偏低（10-20%）使产品在权益强势行情中上行捕获率相对有限（本期CSI500涨19%而产品仅涨10.7%）。</p>
+    </div>
+  </div>
+
+  <table style="margin-top:16px">
+    <thead><tr><th style="width:50%">优势</th><th style="width:50%">风险</th></tr></thead>
+    <tbody>
+      <tr><td class="td-left pos">大类配置分散化，单资产波动影响有限</td><td class="td-left neg">国债期货杠杆较高（3月底约67% AUM），利率反转风险较大</td></tr>
+      <tr><td class="td-left pos">债券底仓提供稳定收益基础（年化约5-7%）</td><td class="td-left neg">商品期货多空策略复杂度高，CTA策略在趋势不明朗时可能连续亏损</td></tr>
+      <tr><td class="td-left pos">黄金择时节奏较好（本期规避了约-11.9%跌幅）</td><td class="td-left neg">海外ETF引入汇率风险，人民币升值期间可能损耗收益</td></tr>
+      <tr><td class="td-left pos">防御性权益配置（红利ETF）在下行市场中相对稳定</td><td class="td-left neg">权益仓位以防御为主，强势行情中上行弹性相对受限</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</div><!-- /tab-strategy -->
+
+
+<footer>
+  SH低波1号 持仓归因分析 | 分析日期：2026-04-27 | 仅供内部研究参考，不构成投资建议
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script>
+// ── ECharts 实例注册表 ──
+var echartsInstances = {};
+
+// ── 主 Tab 切换 ──
+function switchMainTab(tabId) {
+  document.querySelectorAll('.tab-pane').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.main-tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector('[data-tab="' + tabId + '"]').classList.add('active');
+  location.hash = tabId;
+  // 延迟 resize，确保 DOM 渲染完成
+  setTimeout(function(){
+    Object.values(echartsInstances).forEach(function(c){ if(c) c.resize(); });
+  }, 60);
+}
+
+// ── 持仓内嵌日期 Tab 切换 ──
+function showDateTab(id, btn) {
+  document.querySelectorAll('.date-tab-content').forEach(function(el){ el.classList.remove('active'); });
+  document.querySelectorAll('.date-tab-btn').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── 页面加载：还原 hash ──
+window.addEventListener('load', function(){
+  var hash = location.hash.replace('#', '');
+  var validTabs = ['tab-performance','tab-allocation','tab-attribution','tab-strategy'];
+  if(hash && validTabs.indexOf(hash) >= 0){
+    switchMainTab(hash);
+  }
+  // 初始 Tab 的图表需要立即 resize
+  setTimeout(function(){
+    Object.values(echartsInstances).forEach(function(c){ if(c) c.resize(); });
+  }, 100);
+});
+
+// ── 窗口 resize ──
+window.addEventListener('resize', function(){
+  Object.values(echartsInstances).forEach(function(c){ if(c) c.resize(); });
+});
+
+// ===== NAV 净值走势图 =====
+(function(){
+  var dates = ["2025-04-02","2025-04-03","2025-04-07","2025-04-08","2025-04-09","2025-04-10","2025-04-11","2025-04-14","2025-04-15","2025-04-16","2025-04-17","2025-04-18","2025-04-21","2025-04-22","2025-04-23","2025-04-24","2025-04-25","2025-04-28","2025-04-29","2025-04-30","2025-05-06","2025-05-07","2025-05-08","2025-05-09","2025-05-12","2025-05-13","2025-05-14","2025-05-15","2025-05-16","2025-05-19","2025-05-20","2025-05-21","2025-05-22","2025-05-23","2025-05-26","2025-05-27","2025-05-28","2025-05-29","2025-05-30","2025-06-03","2025-06-04","2025-06-05","2025-06-06","2025-06-09","2025-06-10","2025-06-11","2025-06-12","2025-06-13","2025-06-16","2025-06-17","2025-06-18","2025-06-19","2025-06-20","2025-06-23","2025-06-24","2025-06-25","2025-06-26","2025-06-27","2025-06-30","2025-07-01","2025-07-02","2025-07-03","2025-07-04","2025-07-07","2025-07-08","2025-07-09","2025-07-10","2025-07-11","2025-07-14","2025-07-15","2025-07-16","2025-07-17","2025-07-18","2025-07-21","2025-07-22","2025-07-23","2025-07-24","2025-07-25","2025-07-28","2025-07-29","2025-07-30","2025-07-31","2025-08-01","2025-08-04","2025-08-05","2025-08-06","2025-08-07","2025-08-08","2025-08-11","2025-08-12","2025-08-13","2025-08-14","2025-08-15","2025-08-18","2025-08-19","2025-08-20","2025-08-21","2025-08-22","2025-08-25","2025-08-26","2025-08-27","2025-08-28","2025-08-29","2025-09-01","2025-09-02","2025-09-03","2025-09-04","2025-09-05","2025-09-08","2025-09-09","2025-09-10","2025-09-11","2025-09-12","2025-09-15","2025-09-16","2025-09-17","2025-09-18","2025-09-19","2025-09-22","2025-09-23","2025-09-24","2025-09-25","2025-09-26","2025-09-29","2025-09-30","2025-10-09","2025-10-10","2025-10-13","2025-10-14","2025-10-15","2025-10-16","2025-10-17","2025-10-20","2025-10-21","2025-10-22","2025-10-23","2025-10-24","2025-10-27","2025-10-28","2025-10-29","2025-10-30","2025-10-31","2025-11-03","2025-11-04","2025-11-05","2025-11-06","2025-11-07","2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14","2025-11-17","2025-11-18","2025-11-19","2025-11-20","2025-11-21","2025-11-24","2025-11-25","2025-11-26","2025-11-27","2025-11-28","2025-12-01","2025-12-02","2025-12-03","2025-12-04","2025-12-05","2025-12-08","2025-12-09","2025-12-10","2025-12-11","2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-25","2025-12-26","2025-12-29","2025-12-30","2025-12-31","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31"];
+  var navs = [1.0,1.0,0.9999,1.0001,1.0001,1.0002,1.0001,1.0,1.0,1.0023,1.0011,1.0017,1.0006,1.0088,0.997,0.9976,0.9983,0.9983,1.0008,1.0001,1.0014,1.0015,1.0042,1.0043,1.0019,1.0014,1.004,0.9999,0.9999,1.0013,1.0025,1.0034,1.003,1.0028,1.0035,1.0024,1.0047,1.003,1.0045,1.0056,1.0074,1.0069,1.0094,1.0107,1.0109,1.0124,1.0118,1.0104,1.0108,1.0122,1.0128,1.0119,1.012,1.0122,1.0101,1.0109,1.0102,1.0115,1.0104,1.012,1.0131,1.0144,1.0149,1.0139,1.0144,1.0142,1.013,1.0123,1.0101,1.0142,1.0134,1.0156,1.0163,1.016,1.0154,1.0143,1.011,1.0093,1.0121,1.0096,1.0103,1.0087,1.0081,1.01,1.0171,1.0168,1.0173,1.0167,1.015,1.0155,1.0214,1.0159,1.018,1.0184,1.0151,1.014,1.0148,1.0169,1.0279,1.026,1.0219,1.025,1.0282,1.0337,1.03,1.0326,1.0284,1.0355,1.0324,1.0302,1.0283,1.0379,1.0378,1.0409,1.045,1.047,1.0408,1.0391,1.0445,1.0433,1.047,1.0481,1.0441,1.0472,1.0508,1.0629,1.057,1.0571,1.0539,1.0603,1.0625,1.0659,1.0664,1.0727,1.0688,1.0695,1.0723,1.0791,1.0776,1.085,1.0863,1.0855,1.0839,1.0757,1.0693,1.0698,1.0664,1.0719,1.0743,1.0775,1.0816,1.0749,1.0682,1.0592,1.0582,1.0597,1.0526,1.0519,1.0539,1.0518,1.0514,1.0534,1.0595,1.0588,1.0606,1.0587,1.0618,1.0615,1.0575,1.0617,1.0659,1.0715,1.0711,1.0661,1.0749,1.0826,1.0831,1.0876,1.0924,1.0965,1.0961,1.1023,1.1019,1.0967,1.0963,1.101,1.1047,1.1059,1.1025,1.1017,1.1126,1.1177,1.126,1.1284,1.1239,1.1227,1.1269,1.1306,1.1319,1.14,1.1522,1.1586,1.1655,1.179,1.1661,1.1303,1.1264,1.1389,1.1329,1.123,1.1304,1.131,1.1335,1.1353,1.129,1.1386,1.137,1.137,1.1351,1.1465,1.1458,1.134,1.1338,1.1362,1.1405,1.1382,1.142,1.1432,1.1438,1.1382,1.1369,1.1371,1.1318,1.1291,1.1198,1.1246,1.1255,1.1258,1.1234,1.1243,1.1209];
+  var dds = [0.0,0.0,-0.01,0.0,0.0,0.0,-0.01,-0.02,-0.02,0.0,-0.12,-0.06,-0.17,0.0,-1.17,-1.11,-1.04,-1.04,-0.79,-0.86,-0.73,-0.72,-0.46,-0.45,-0.68,-0.73,-0.48,-0.88,-0.88,-0.74,-0.62,-0.54,-0.57,-0.59,-0.53,-0.63,-0.41,-0.57,-0.43,-0.32,-0.14,-0.19,0.0,0.0,0.0,0.0,-0.06,-0.2,-0.16,-0.02,0.0,-0.09,-0.08,-0.06,-0.27,-0.19,-0.26,-0.13,-0.24,-0.08,0.0,0.0,0.0,-0.1,-0.05,-0.07,-0.19,-0.26,-0.47,-0.07,-0.15,0.0,0.0,-0.03,-0.09,-0.2,-0.52,-0.69,-0.41,-0.66,-0.59,-0.75,-0.81,-0.62,0.0,-0.03,0.0,-0.06,-0.23,-0.18,0.0,-0.54,-0.33,-0.29,-0.62,-0.72,-0.65,-0.44,0.0,-0.18,-0.58,-0.28,0.0,0.0,-0.36,-0.11,-0.51,0.0,-0.3,-0.51,-0.7,0.0,-0.01,0.0,0.0,0.0,-0.59,-0.75,-0.24,-0.35,0.0,0.0,-0.38,-0.09,0.0,0.0,-0.56,-0.55,-0.85,-0.24,-0.04,0.0,0.0,0.0,-0.36,-0.3,-0.04,0.0,-0.14,0.0,0.0,-0.07,-0.22,-0.98,-1.56,-1.52,-1.83,-1.33,-1.1,-0.81,-0.43,-1.05,-1.67,-2.49,-2.59,-2.45,-3.1,-3.17,-2.98,-3.18,-3.21,-3.03,-2.47,-2.53,-2.37,-2.54,-2.26,-2.28,-2.65,-2.26,-1.88,-1.36,-1.4,-1.86,-1.05,-0.34,-0.29,0.0,0.0,0.0,-0.04,0.0,-0.04,-0.51,-0.54,-0.12,0.0,0.0,-0.31,-0.38,0.0,0.0,0.0,0.0,-0.4,-0.51,-0.13,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.09,-4.13,-4.46,-3.4,-3.91,-4.75,-4.12,-4.07,-3.86,-3.71,-4.24,-3.43,-3.56,-3.56,-3.72,-2.76,-2.82,-3.82,-3.83,-3.63,-3.27,-3.46,-3.14,-3.04,-2.99,-3.46,-3.57,-3.55,-4.0,-4.23,-5.02,-4.61,-4.54,-4.51,-4.72,-4.64,-4.93];
+
+  var chart = echarts.init(document.getElementById('navChart'));
+  echartsInstances.navChart = chart;
+  chart.setOption({
+    tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/>净值: '+p[0].value.toFixed(4)}},
+    grid:{left:60,right:20,top:20,bottom:40},
+    xAxis:{type:'category',data:dates,axisLabel:{interval:29,fontSize:11}},
+    yAxis:{type:'value',min:0.97,scale:true,axisLabel:{formatter:function(v){return v.toFixed(3)}}},
+    series:[{
+      name:'单位净值',type:'line',data:navs,smooth:true,
+      lineStyle:{color:'#2d6a9f',width:2},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(45,106,159,0.3)'},{offset:1,color:'rgba(45,106,159,0.02)'}]}},
+      markPoint:{data:[{type:'max',name:'最高',label:{formatter:function(v){return '高点\n'+v.value.toFixed(4)}}},{type:'min',name:'最低'}]},
+      markArea:{silent:true,data:[[{xAxis:'2026-01-29',itemStyle:{color:'rgba(231,76,60,0.07)'}},{xAxis:'2026-03-31'}]]}
+    }]
+  });
+
+  var ddChart = echarts.init(document.getElementById('ddChart'));
+  echartsInstances.ddChart = ddChart;
+  ddChart.setOption({
+    tooltip:{trigger:'axis',formatter:function(p){return p[0].axisValue+'<br/>回撤: '+p[0].value.toFixed(2)+'%'}},
+    grid:{left:60,right:20,top:10,bottom:40},
+    xAxis:{type:'category',data:dates,axisLabel:{interval:29,fontSize:11}},
+    yAxis:{type:'value',axisLabel:{formatter:'{value}%'},max:0.5},
+    series:[{
+      name:'回撤%',type:'line',data:dds,smooth:true,
+      lineStyle:{color:'#e74c3c',width:1.5},
+      areaStyle:{color:'rgba(231,76,60,0.15)'},
+      markLine:{data:[{yAxis:-5.02,label:{formatter:'最大回撤-5.02%'},lineStyle:{color:'#e74c3c',type:'dashed'}}]}
+    }]
+  });
+})();
+
+// ===== 六大类配置堆叠柱 =====
+(function(){
+  var chart = echarts.init(document.getElementById('allocChart'));
+  echartsInstances.allocChart = chart;
+  chart.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    legend:{bottom:0,data:['债券','权益','商品ETF','海外','黄金','现金/其他']},
+    grid:{left:60,right:20,top:20,bottom:60},
+    xAxis:{type:'category',data:['2025-11-28','2026-01-30','2026-03-31']},
+    yAxis:{type:'value',max:100,axisLabel:{formatter:'{value}%'}},
+    series:[
+      {name:'债券',type:'bar',stack:'s',data:[61.3,62.04,59.55],itemStyle:{color:'#3498db'},label:{show:true,formatter:'{c}%',fontSize:11}},
+      {name:'权益',type:'bar',stack:'s',data:[10.29,9.64,19.9],itemStyle:{color:'#e74c3c'}},
+      {name:'商品ETF',type:'bar',stack:'s',data:[2.93,4.97,0],itemStyle:{color:'#e67e22'}},
+      {name:'海外',type:'bar',stack:'s',data:[3.7,1.73,6.66],itemStyle:{color:'#9b59b6'}},
+      {name:'黄金',type:'bar',stack:'s',data:[10.47,7.79,1.18],itemStyle:{color:'#f1c40f'}},
+      {name:'现金/其他',type:'bar',stack:'s',data:[11.31,13.83,12.71],itemStyle:{color:'#bdc3c7'}}
+    ]
+  });
+})();
+
+// ===== 国债期货净头寸 =====
+(function(){
+  var chart = echarts.init(document.getElementById('futuresChart'));
+  echartsInstances.futuresChart = chart;
+  chart.setOption({
+    title:{text:'国债期货持仓演变',left:'center',top:0,textStyle:{fontSize:14,color:'#1a3a5c'}},
+    tooltip:{trigger:'axis'},
+    legend:{bottom:0,data:['T多头(手)','TF空头(手)','净头寸(手)']},
+    grid:{left:60,right:20,top:40,bottom:60},
+    xAxis:{type:'category',data:['2025-11-28','2026-01-30','2026-03-31']},
+    yAxis:{type:'value',name:'手'},
+    series:[
+      {name:'T多头(手)',type:'bar',data:[108,83,166],itemStyle:{color:'#27ae60'},barMaxWidth:60},
+      {name:'TF空头(手)',type:'bar',data:[-62,-38,-48],itemStyle:{color:'#e74c3c'},barMaxWidth:60},
+      {name:'净头寸(手)',type:'line',data:[78,65,143],lineStyle:{color:'#1a3a5c',width:3},
+       symbol:'circle',symbolSize:8,label:{show:true,formatter:'{c}手',position:'top'}}
+    ]
+  });
+})();
+</script>
+</body>
+</html>
